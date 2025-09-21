@@ -1,147 +1,73 @@
-import { useEffect, useState } from 'react';
+// src/pages/Home.tsx
+
+import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
-import { Button } from '@/components/ui/button';
-import { Card, CardContent } from '@/components/ui/card';
-import { supabase } from '@/integrations/supabase/client';
-import { Brain, Calendar, MessageCircle, Phone, FileText, Heart } from 'lucide-react';
 
-interface MotivationalQuote {
-  id: string;
-  quote: string;
-  author: string;
-}
+const motivationalQuotes = [
+  "The first step towards getting somewhere is to decide you're not going to stay where you are.",
+  "It does not matter how slowly you go as long as you do not stop.",
+  "Your present circumstances don't determine where you can go; they merely determine where you start.",
+  "Believe you can and you're halfway there.",
+  "The secret of getting ahead is getting started."
+];
 
-const Home = () => {
-  const [quote, setQuote] = useState<MotivationalQuote | null>(null);
+export default function HomePage() {
+  const [quote, setQuote] = useState('');
 
   useEffect(() => {
-    const fetchRandomQuote = async () => {
-      const { data, error } = await supabase
-        .from('motivational_quotes')
-        .select('*');
-      
-      if (data && data.length > 0) {
-        const randomQuote = data[Math.floor(Math.random() * data.length)];
-        setQuote(randomQuote);
-      }
-    };
-
-    fetchRandomQuote();
+    const randomIndex = Math.floor(Math.random() * motivationalQuotes.length);
+    setQuote(motivationalQuotes[randomIndex]);
   }, []);
 
-  const menuItems = [
-    {
-      title: 'Take Assessment',
-      description: 'PHQ-9 & GAD-7 Mental Health Screening',
-      icon: Brain,
-      link: '/screening',
-      color: 'bg-blue-50 border-blue-200 hover:bg-blue-100'
-    },
-    {
-      title: 'Chat with AI',
-      description: 'Get instant support from our AI counselor',
-      icon: MessageCircle,
-      link: '/chat',
-      color: 'bg-green-50 border-green-200 hover:bg-green-100'
-    },
-    {
-      title: 'Book Session',
-      description: 'Schedule a session with a professional counselor',
-      icon: Calendar,
-      link: '/booking',
-      color: 'bg-purple-50 border-purple-200 hover:bg-purple-100'
-    },
-    {
-      title: 'Profile',
-      description: 'Manage your profile and preferences',
-      icon: FileText,
-      link: '/profile',
-      color: 'bg-orange-50 border-orange-200 hover:bg-orange-100'
-    }
-  ];
-
   return (
-    <div className="min-h-screen bg-gradient-to-br from-primary/5 to-secondary/5">
-      <div className="max-w-6xl mx-auto px-4 py-8">
-        {/* Hero Section */}
-        <div className="text-center mb-12">
-          <h1 className="text-4xl md:text-6xl font-bold text-primary mb-4">
-            Your Mind Matters
-          </h1>
-          <p className="text-xl text-muted-foreground mb-8 max-w-2xl mx-auto">
-            Welcome to SoulSync - Your personal mental health companion. 
-            Take care of your mental wellness with professional support and tools.
-          </p>
-          
-          {/* Welcoming Image Placeholder */}
-          <div className="w-full max-w-md mx-auto mb-8 h-64 bg-gradient-to-r from-primary/20 to-secondary/20 rounded-lg flex items-center justify-center">
-            <div className="text-center">
-              <Heart className="h-16 w-16 text-primary mx-auto mb-2" />
-              <p className="text-sm text-muted-foreground">Peaceful Mind, Healthy Life</p>
-            </div>
-          </div>
+    <div style={{
+      background: 'linear-gradient(135deg, #e0f7fa 0%, #b2ebf2 100%)',
+      minHeight: '100vh',
+      fontFamily: 'sans-serif',
+      display: 'flex',
+      flexDirection: 'column',
+      alignItems: 'center',
+      padding: '40px 20px',
+      boxSizing: 'border-box'
+    }}>
+      {/* Header */}
+      <header style={{ width: '100%', display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '0 5%' }}>
+        <h2 style={{ color: '#004d40' }}>SoulSync ❤️</h2>
+        <Link to="/login" className="interactive-button">Sign In</Link>
+      </header>
+      
+      {/* Main Hero Section */}
+      <main style={{ textAlign: 'center', flexGrow: 1, display: 'flex', flexDirection: 'column', justifyContent: 'center' }}>
+        <h1 className="fade-in-title" style={{ fontSize: '3.5rem', color: '#004d40', marginBottom: '1rem' }}>
+          SoulSync
+        </h1>
+        <p style={{ fontSize: '1.2rem', color: '#00796b', maxWidth: '600px', margin: '0 auto 2rem auto' }}>
+          Your comprehensive mental health companion for students. Professional support, AI guidance, and wellness tools - all in one place.
+        </p>
+        <div style={{ display: 'flex', justifyContent: 'center', gap: '1rem', marginBottom: '2.5rem' }}>
+          <Link to="/assessment" className="interactive-button">Take Assessment</Link>
+          <Link to="/resources" className="interactive-button-secondary">Learn More</Link>
         </div>
+        
+        {/* Quote Section */}
+        <p style={{ fontStyle: 'italic', color: '#004d40' }}>"{quote}"</p>
+      </main>
 
-        {/* Motivational Quote Section */}
-        {quote && (
-          <Card className="mb-12 bg-gradient-to-r from-primary/10 to-secondary/10 border-primary/20">
-            <CardContent className="p-6 text-center">
-              <blockquote className="text-lg italic text-foreground mb-2">
-                "{quote.quote}"
-              </blockquote>
-              <cite className="text-sm text-muted-foreground">
-                - {quote.author}
-              </cite>
-            </CardContent>
-          </Card>
-        )}
-
-        {/* Action Buttons Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
-          {menuItems.map((item) => (
-            <Link key={item.title} to={item.link}>
-              <Card className={`${item.color} transition-all duration-200 hover:shadow-lg cursor-pointer h-full`}>
-                <CardContent className="p-6">
-                  <div className="flex items-start space-x-4">
-                    <div className="p-3 bg-white rounded-lg shadow-sm">
-                      <item.icon className="h-6 w-6 text-primary" />
-                    </div>
-                    <div className="flex-1">
-                      <h3 className="text-lg font-semibold text-foreground mb-2">
-                        {item.title}
-                      </h3>
-                      <p className="text-sm text-muted-foreground">
-                        {item.description}
-                      </p>
-                    </div>
-                  </div>
-                </CardContent>
-              </Card>
-            </Link>
-          ))}
+      {/* Features Section */}
+      <section style={{ display: 'flex', justifyContent: 'center', gap: '2rem', flexWrap: 'wrap', width: '100%', maxWidth: '1200px', padding: '2rem 0' }}>
+        <div className="feature-card">
+          <h3>🧠 Mental Health Screening</h3>
+          <p>Take this valuable PHQ-9 and GAD-7 assessments to understand your mental health.</p>
         </div>
-
-        {/* Emergency Contact Section */}
-        <Card className="bg-red-50 border-red-200">
-          <CardContent className="p-6 text-center">
-            <Phone className="h-8 w-8 text-red-600 mx-auto mb-3" />
-            <h3 className="text-lg font-semibold text-red-800 mb-2">
-              Need Immediate Help?
-            </h3>
-            <p className="text-sm text-red-700 mb-4">
-              If you're in crisis or having thoughts of self-harm, please reach out immediately.
-            </p>
-            <Button 
-              onClick={() => window.open('tel:+911234567890', '_self')}
-              className="bg-red-600 hover:bg-red-700"
-            >
-              Call Counselor Now
-            </Button>
-          </CardContent>
-        </Card>
-      </div>
+        <div className="feature-card">
+          <h3>🧑‍⚕️ Professional </h3>
+          <p>Book sessions with licensed counselors and get the help you need.</p>
+        </div>
+        <div className="feature-card">
+          <h3>🤖 24/7 AI Support</h3>
+          <p>Chat with AI companion for immediate support and excellent guidance.</p>
+        </div>
+      </section>
     </div>
   );
-};
-
-export default Home;
+}

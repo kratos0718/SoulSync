@@ -1,80 +1,86 @@
+// src/pages/Index.tsx
+
+import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
-import { Button } from '@/components/ui/button';
-import { Heart, Brain, Users, Shield } from 'lucide-react';
 
-const Index = () => {
+const motivationalQuotes = [
+  "The first step towards getting somewhere is to decide you're not going to stay where you are.",
+  "It does not matter how slowly you go as long as you do not stop.",
+  "Your present circumstances don't determine where you can go; they merely determine where you start.",
+  "Believe you can and you're halfway there.",
+  "The secret of getting ahead is getting started."
+];
+
+export default function IndexPage() {
+  const [quote, setQuote] = useState('');
+
+  useEffect(() => {
+    const randomIndex = Math.floor(Math.random() * motivationalQuotes.length);
+    setQuote(motivationalQuotes[randomIndex]);
+  }, []);
+
   return (
-    <div className="min-h-screen bg-gradient-to-br from-primary/10 to-secondary/10">
-      <div className="max-w-6xl mx-auto px-4 py-16">
-        {/* Hero Section */}
-        <div className="text-center mb-16">
-          <div className="flex justify-center mb-6">
-            <Heart className="h-16 w-16 text-primary" />
-          </div>
-          <h1 className="text-5xl md:text-7xl font-bold text-primary mb-6">
-            SoulSync
-          </h1>
-          <p className="text-xl md:text-2xl text-muted-foreground mb-8 max-w-3xl mx-auto">
-            Your comprehensive mental health companion for students. 
-            Professional support, AI guidance, and wellness tools - all in one place.
-          </p>
-          <div className="flex flex-col sm:flex-row gap-4 justify-center">
-            <Link to="/auth">
-              <Button size="lg" className="text-lg px-8 py-3">
-                Get Started
-              </Button>
-            </Link>
-            <Link to="/home">
-              <Button variant="outline" size="lg" className="text-lg px-8 py-3">
-                Learn More
-              </Button>
-            </Link>
-          </div>
+    <div style={{
+      background: 'linear-gradient(135deg, #e0f7fa 0%, #b2ebf2 100%)',
+      minHeight: '100vh',
+      fontFamily: 'sans-serif',
+      display: 'flex',
+      flexDirection: 'column',
+      alignItems: 'center',
+      padding: '40px 20px',
+      boxSizing: 'border-box'
+    }}>
+      
+      <header style={{ width: '100%', display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '0 5%', marginBottom: '20px' }}>
+        <h2 style={{ color: '#004d40' }}>SoulSync ❤️</h2>
+        <div style={{ display: 'flex', gap: '15px' }}>
+          <Link to="/profile" className="interactive-button-secondary">Profile</Link>
+          <Link to="/login" className="interactive-button">Sign In</Link>
         </div>
+      </header>
+      
+      <main style={{ textAlign: 'center', flexGrow: 1, display: 'flex', flexDirection: 'column', justifyContent: 'center' }}>
+        <h1 className="fade-in-title" style={{
+          fontSize: '8rem',
+          fontWeight: 'bold',
+          color: '#004d40',
+          textShadow: '3px 3px 5px rgba(0,0,0,0.1)'
+        }}>
+          SoulSync🧬
+        </h1>
+        <p style={{ fontSize: '2.2rem', color: '#161712', maxWidth: '600px', margin: '0 auto 2rem auto' }}>
+          Your comprehensive mental health companion for students. Professional support, AI guidance, and wellness tools - all in one place.
+        </p>
+        
+        <div style={{ display: 'flex', justifyContent: 'center', gap: '1rem', flexWrap: 'wrap', marginBottom: '1.5rem' }}>
+          <Link to="/assessment" className="interactive-button">Take Assessment</Link>
+          <Link to="/chatbot" className="interactive-button">Chat with AI</Link>
+          <Link to="/booking" className="interactive-button">Book Session</Link>
+          <Link to="/resources" className="interactive-button-secondary">Relax and Destress</Link>
+        </div>
+        
+        {/* --- ADDED THE NEW FORUM BUTTON HERE --- */}
+        <div style={{ marginTop: '20px', marginBottom: '2.5rem' }}>
+          <Link to="/forum" className="forum-button">Join the Community Forum ✨</Link>
+        </div>
+        
+        <p style={{ fontStyle: 'italic', color: '#004d40' }}>"{quote}"</p>
+      </main>
 
-        {/* Features Section */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-8 mb-16">
-          <div className="text-center p-6 bg-white/50 rounded-lg">
-            <Brain className="h-12 w-12 text-primary mx-auto mb-4" />
-            <h3 className="text-xl font-semibold mb-2">Mental Health Screening</h3>
-            <p className="text-muted-foreground">
-              Take validated PHQ-9 and GAD-7 assessments to understand your mental health
-            </p>
-          </div>
-          <div className="text-center p-6 bg-white/50 rounded-lg">
-            <Users className="h-12 w-12 text-primary mx-auto mb-4" />
-            <h3 className="text-xl font-semibold mb-2">Professional Support</h3>
-            <p className="text-muted-foreground">
-              Book sessions with licensed counselors and get the help you need
-            </p>
-          </div>
-          <div className="text-center p-6 bg-white/50 rounded-lg">
-            <Shield className="h-12 w-12 text-primary mx-auto mb-4" />
-            <h3 className="text-xl font-semibold mb-2">24/7 AI Support</h3>
-            <p className="text-muted-foreground">
-              Chat with our AI companion for immediate support and guidance
-            </p>
-          </div>
+      <section style={{ display: 'flex', justifyContent: 'center', gap: '2rem', flexWrap: 'wrap', width: '100%', maxWidth: '1200px', padding: '2rem 0' }}>
+        <div className="feature-card">
+          <h3>🧠 Mental Health Screening</h3>
+          <p>Take validated PHQ-9 and GAD-7 assessments to understand your mental health.</p>
         </div>
-
-        {/* Call to Action */}
-        <div className="text-center bg-primary/5 p-8 rounded-lg">
-          <h2 className="text-3xl font-bold text-primary mb-4">
-            Start Your Mental Wellness Journey Today
-          </h2>
-          <p className="text-muted-foreground mb-6 max-w-2xl mx-auto">
-            Join thousands of students who are taking control of their mental health. 
-            Safe, confidential, and always available when you need support.
-          </p>
-          <Link to="/auth">
-            <Button size="lg" className="text-lg px-8 py-3">
-              Join SoulSync
-            </Button>
-          </Link>
+        <div className="feature-card">
+          <h3>🧑‍⚕️ Professional Support</h3>
+          <p>Book sessions with licensed counselors and get the help you need.</p>
         </div>
-      </div>
+        <div className="feature-card">
+          <h3>🤖 24/7 AI Support</h3>
+          <p>Chat with our AI companion for immediate support and guidance.</p>
+        </div>
+      </section>
     </div>
   );
-};
-
-export default Index;
+}

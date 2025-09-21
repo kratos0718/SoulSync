@@ -1,132 +1,68 @@
-import { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
-import { useForm } from 'react-hook-form';
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { Label } from '@/components/ui/label';
-import { useAuth } from '@/hooks/useAuth';
-import { useToast } from '@/hooks/use-toast';
+// src/pages/Auth.tsx
 
-interface AuthFormData {
-  email: string;
-  password: string;
-  fullName?: string;
-}
+import React, { useState } from 'react';
+import { Link, useNavigate } from 'react-router-dom';
 
-const Auth = () => {
-  const [isSignUp, setIsSignUp] = useState(false);
-  const [loading, setLoading] = useState(false);
-  const { signIn, signUp } = useAuth();
-  const { toast } = useToast();
+export default function AuthPage() {
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
   const navigate = useNavigate();
-  const { register, handleSubmit, formState: { errors } } = useForm<AuthFormData>();
 
-  const onSubmit = async (data: AuthFormData) => {
-    setLoading(true);
-    try {
-      let result;
-      if (isSignUp) {
-        result = await signUp(data.email, data.password, data.fullName || '');
-      } else {
-        result = await signIn(data.email, data.password);
-      }
-
-      if (result.error) {
-        toast({
-          title: "Error",
-          description: result.error.message,
-          variant: "destructive"
-        });
-      } else {
-        toast({
-          title: "Success",
-          description: isSignUp ? "Account created successfully!" : "Signed in successfully!"
-        });
-        navigate('/');
-      }
-    } catch (error) {
-      toast({
-        title: "Error",
-        description: "An unexpected error occurred",
-        variant: "destructive"
-      });
-    } finally {
-      setLoading(false);
+  // This function doesn't check the password. It just saves the email.
+  const handleMockLogin = (event: React.FormEvent) => {
+    event.preventDefault();
+    if (!email) {
+      alert('Please enter an email address.');
+      return;
     }
+
+    // Save the entered email to the browser's local storage
+    localStorage.setItem('soulsync-user-email', email);
+
+    // Redirect to the profile page
+    navigate('/profile');
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-primary/10 to-secondary/10 p-4">
-      <Card className="w-full max-w-md">
-        <CardHeader className="text-center">
-          <CardTitle className="text-2xl font-bold text-primary">
-            {isSignUp ? 'Create Account' : 'Welcome Back'}
-          </CardTitle>
-          <p className="text-muted-foreground">
-            {isSignUp ? 'Join SoulSync for mental wellness support' : 'Sign in to your SoulSync account'}
-          </p>
-        </CardHeader>
-        <CardContent>
-          <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
-            {isSignUp && (
-              <div>
-                <Label htmlFor="fullName">Full Name</Label>
-                <Input
-                  id="fullName"
-                  {...register('fullName', { required: isSignUp ? 'Full name is required' : false })}
-                  placeholder="Enter your full name"
-                />
-                {errors.fullName && (
-                  <p className="text-sm text-destructive mt-1">{errors.fullName.message}</p>
-                )}
-              </div>
-            )}
-            
-            <div>
-              <Label htmlFor="email">Email</Label>
-              <Input
-                id="email"
-                type="email"
-                {...register('email', { required: 'Email is required' })}
-                placeholder="Enter your email"
-              />
-              {errors.email && (
-                <p className="text-sm text-destructive mt-1">{errors.email.message}</p>
-              )}
-            </div>
-
-            <div>
-              <Label htmlFor="password">Password</Label>
-              <Input
-                id="password"
-                type="password"
-                {...register('password', { required: 'Password is required', minLength: { value: 6, message: 'Password must be at least 6 characters' } })}
-                placeholder="Enter your password"
-              />
-              {errors.password && (
-                <p className="text-sm text-destructive mt-1">{errors.password.message}</p>
-              )}
-            </div>
-
-            <Button type="submit" className="w-full" disabled={loading}>
-              {loading ? 'Loading...' : (isSignUp ? 'Create Account' : 'Sign In')}
-            </Button>
-          </form>
-
-          <div className="mt-4 text-center">
-            <button
-              type="button"
-              onClick={() => setIsSignUp(!isSignUp)}
-              className="text-primary hover:underline"
-            >
-              {isSignUp ? 'Already have an account? Sign in' : "Don't have an account? Sign up"}
-            </button>
+    <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', minHeight: '100vh', background: 'linear-gradient(135deg, #e0f7fa 0%, #b2ebf2 100%)' }}>
+      <div style={{ width: '400px', padding: '40px', backgroundColor: 'white', borderRadius: '10px', boxShadow: '0 4px 20px rgba(0,0,0,0.1)' }}>
+        <h2 style={{ textAlign: 'center', marginBottom: '30px', color: '#004d40' }}>Proceed to Profile</h2>
+        <p style={{textAlign: 'center', color: '#555', marginTop: '-20px', marginBottom: '30px'}}>Enter any email and password to continue.</p>
+        
+        <form onSubmit={handleMockLogin}>
+          <div style={{ marginBottom: '20px' }}>
+            <label htmlFor="email" style={{ display: 'block', marginBottom: '5px', color: '#555' }}>Email</label>
+            <input
+              id="email"
+              type="email"
+              placeholder="you@example.com"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              style={{ width: '100%', padding: '12px', borderRadius: '5px', border: '1px solid #ddd' }}
+              required
+            />
           </div>
-        </CardContent>
-      </Card>
+          <div style={{ marginBottom: '20px' }}>
+            <label htmlFor="password" style={{ display: 'block', marginBottom: '5px', color: '#555' }}>Password</label>
+            <input
+              id="password"
+              type="password"
+              placeholder="••••••••"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              style={{ width: '100%', padding: '12px', borderRadius: '5px', border: '1px solid #ddd' }}
+              required
+            />
+          </div>
+          <button type="submit" className="interactive-button" style={{ width: '100%', padding: '15px' }}>
+            View My Profile
+          </button>
+        </form>
+        
+        <div style={{ textAlign: 'center', marginTop: '20px' }}>
+          <Link to="/" style={{ color: '#00796b', textDecoration: 'none' }}>Back to Home</Link>
+        </div>
+      </div>
     </div>
   );
-};
-
-export default Auth;
+}

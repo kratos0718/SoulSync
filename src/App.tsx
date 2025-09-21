@@ -1,119 +1,39 @@
-import { Toaster } from "@/components/ui/toaster";
-import { Toaster as Sonner } from "@/components/ui/sonner";
-import { TooltipProvider } from "@/components/ui/tooltip";
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
-import { AuthProvider, useAuth } from "./hooks/useAuth";
-import Navbar from "./components/layout/Navbar";
-import Index from "./pages/Index";
-import Auth from "./pages/Auth";
-import Home from "./pages/Home";
-import Screening from "./pages/Screening";
-import Booking from "./pages/Booking";
-import Chat from "./pages/Chat";
-import Profile from "./pages/Profile";
-import NotFound from "./pages/NotFound";
+// src/App.tsx
 
-const queryClient = new QueryClient();
-
-const ProtectedRoute = ({ children }: { children: React.ReactNode }) => {
-  const { user, loading } = useAuth();
-
-  if (loading) {
-    return (
-      <div className="min-h-screen flex items-center justify-center">
-        <div className="text-center">
-          <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary mx-auto mb-4"></div>
-          <p className="text-muted-foreground">Loading...</p>
-        </div>
-      </div>
-    );
-  }
-
-  if (!user) {
-    return <Navigate to="/auth" replace />;
-  }
-
-  return <>{children}</>;
-};
-
-const PublicRoute = ({ children }: { children: React.ReactNode }) => {
-  const { user, loading } = useAuth();
-
-  if (loading) {
-    return (
-      <div className="min-h-screen flex items-center justify-center">
-        <div className="text-center">
-          <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary mx-auto mb-4"></div>
-          <p className="text-muted-foreground">Loading...</p>
-        </div>
-      </div>
-    );
-  }
-
-  if (user) {
-    return <Navigate to="/home" replace />;
-  }
-
-  return <>{children}</>;
-};
-
-const AppContent = () => {
-  const { user } = useAuth();
+import React, { useState } from 'react';
+import { BrowserRouter, Routes, Route } from 'react-router-dom';
+import IndexPage from './pages/Index';
+import AssessmentPage from './pages/Assessment';
+import ResultsPage from './pages/Results';
+import ChatPage from './pages/Chat';
+import ResourcesPage from './pages/Resources';
+import BookingPage from './pages/Booking';
+import AuthPage from './pages/Auth';
+import ProfilePage from './pages/Profile';
+import SOSButton from './components/SOSbutton';
+import SOSModal from './components/SOSModal'; // <-- This path is now correct
+import ForumPage from './pages/Forum';
+function App() {
+  const [isSosModalOpen, setSosModalOpen] = useState(false);
 
   return (
-    <div className="min-h-screen bg-background">
-      <Navbar />
+    <BrowserRouter>
       <Routes>
-        <Route path="/" element={<Index />} />
-        <Route path="/auth" element={
-          <PublicRoute>
-            <Auth />
-          </PublicRoute>
-        } />
-        <Route path="/home" element={
-          <ProtectedRoute>
-            <Home />
-          </ProtectedRoute>
-        } />
-        <Route path="/screening" element={
-          <ProtectedRoute>
-            <Screening />
-          </ProtectedRoute>
-        } />
-        <Route path="/booking" element={
-          <ProtectedRoute>
-            <Booking />
-          </ProtectedRoute>
-        } />
-        <Route path="/chat" element={
-          <ProtectedRoute>
-            <Chat />
-          </ProtectedRoute>
-        } />
-        <Route path="/profile" element={
-          <ProtectedRoute>
-            <Profile />
-          </ProtectedRoute>
-        } />
-        <Route path="*" element={<NotFound />} />
+        <Route path="/forum" element={<ForumPage />} />
+        <Route path="/" element={<IndexPage />} />
+        <Route path="/assessment" element={<AssessmentPage />} />
+        <Route path="/results" element={<ResultsPage />} />
+        <Route path="/chatbot" element={<ChatPage />} />
+        <Route path="/resources" element={<ResourcesPage />} />
+        <Route path="/booking" element={<BookingPage />} />
+        <Route path="/login" element={<AuthPage />} />
+        <Route path="/profile" element={<ProfilePage />} />
       </Routes>
-    </div>
-  );
-};
 
-const App = () => (
-  <QueryClientProvider client={queryClient}>
-    <AuthProvider>
-      <TooltipProvider>
-        <Toaster />
-        <Sonner />
-        <BrowserRouter>
-          <AppContent />
-        </BrowserRouter>
-      </TooltipProvider>
-    </AuthProvider>
-  </QueryClientProvider>
-);
+      <SOSButton onClick={() => setSosModalOpen(true)} />
+      {isSosModalOpen && <SOSModal onClose={() => setSosModalOpen(false)} />}
+    </BrowserRouter>
+  );
+}
 
 export default App;

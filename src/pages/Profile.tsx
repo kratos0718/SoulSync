@@ -1,227 +1,78 @@
-import { useState, useEffect } from 'react';
-import { useForm } from 'react-hook-form';
-import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { Switch } from '@/components/ui/switch';
-import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
-import { supabase } from '@/integrations/supabase/client';
-import { useAuth } from '@/hooks/useAuth';
-import { useToast } from '@/hooks/use-toast';
+// src/pages/Profile.tsx
 
-interface ProfileFormData {
-  fullName: string;
-  academicYear: string;
-  dailyNotifications: boolean;
-}
+import React, { useState, useEffect } from 'react';
+import { Link } from 'react-router-dom';
 
-const Profile = () => {
-  const [loading, setLoading] = useState(false);
-  const [profile, setProfile] = useState<any>(null);
-  const { user } = useAuth();
-  const { toast } = useToast();
-  const { register, handleSubmit, setValue, watch, formState: { errors } } = useForm<ProfileFormData>();
+const friends = [
+  { name: 'Rohan Sharma', avatar: 'https://i.pravatar.cc/150?img=1' },
+  { name: 'Priya Patel', avatar: 'https://i.pravatar.cc/150?img=2' },
+  { name: 'Amit Singh', avatar: 'https://i.pravatar.cc/150?img=3' },
+];
 
-  const dailyNotifications = watch('dailyNotifications');
+export default function ProfilePage() {
+  const [userEmail, setUserEmail] = useState('');
 
   useEffect(() => {
-    fetchProfile();
-  }, [user]);
-
-  const fetchProfile = async () => {
-    if (!user) return;
-
-    try {
-      const { data, error } = await supabase
-        .from('profiles')
-        .select('*')
-        .eq('user_id', user.id)
-        .single();
-
-      if (error && error.code !== 'PGRST116') { // PGRST116 = no rows returned
-        throw error;
-      }
-
-      if (data) {
-        setProfile(data);
-        setValue('fullName', data.full_name || '');
-        setValue('academicYear', data.academic_year || '');
-        setValue('dailyNotifications', data.daily_notifications || false);
-      }
-    } catch (error) {
-      console.error('Error fetching profile:', error);
+    // Get the saved email from the browser's local storage
+    const savedEmail = localStorage.getItem('soulsync-user-email');
+    if (savedEmail) {
+      setUserEmail(savedEmail);
     }
-  };
+  }, []);
 
-  const onSubmit = async (data: ProfileFormData) => {
-    if (!user) return;
-
-    setLoading(true);
-    try {
-      const profileData = {
-        user_id: user.id,
-        full_name: data.fullName,
-        academic_year: data.academicYear,
-        daily_notifications: data.dailyNotifications
-      };
-
-      const { error } = await supabase
-        .from('profiles')
-        .upsert(profileData, { onConflict: 'user_id' });
-
-      if (error) throw error;
-
-      toast({
-        title: "Profile updated",
-        description: "Your profile has been saved successfully."
-      });
-
-      fetchProfile(); // Refresh profile data
-    } catch (error) {
-      toast({
-        title: "Error updating profile",
-        description: "Please try again.",
-        variant: "destructive"
-      });
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  const getInitials = (name: string) => {
-    return name
-      .split(' ')
-      .map(word => word.charAt(0))
-      .join('')
-      .toUpperCase()
-      .slice(0, 2);
-  };
+  // Show a message if no email was found (user hasn't "logged in")
+  if (!userEmail) {
+    return (
+      <div style={{ textAlign: 'center', marginTop: '50px', fontFamily: 'sans-serif' }}>
+        <h1>No Profile Found</h1>
+        <p>Please go back to the login page to enter your details.</p>
+        <Link to="/login" className="interactive-button">Go to Login</Link>
+      </div>
+    );
+  }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-primary/5 to-secondary/5 p-4">
-      <div className="max-w-2xl mx-auto py-8">
-        <div className="text-center mb-8">
-          <h1 className="text-3xl font-bold text-primary mb-2">Profile Settings</h1>
-          <p className="text-muted-foreground">
-            Manage your personal information and preferences
-          </p>
+    <div style={{ fontFamily: 'sans-serif', backgroundColor: '#f0f4f8', minHeight: '100vh', padding: '40px' }}>
+      <div style={{ maxWidth: '900px', margin: '0 auto' }}>
+        <div style={{ display: 'flex', alignItems: 'center', backgroundColor: 'white', padding: '30px', borderRadius: '15px', boxShadow: '0 4px 15px rgba(0,0,0,0.05)', marginBottom: '30px' }}>
+          <img src={'"C:\Users\Abhinav\Downloads\WhatsApp Image 2025-09-19 at 16.25.24_9d899938.jpg"' + userEmail} alt="User Avatar" style={{ width: '100px', height: '100px', borderRadius: '50%', marginRight: '30px' }} />
+          <div>
+            <h1 style={{ margin: 0, color: '#004d40' }}>Demo User</h1>
+            <p style={{ margin: '5px 0 0 0', color: '#00796b' }}>Academic Year: 3rd Year</p>
+            {/* Display the email from local storage */}
+            <p style={{ margin: '5px 0 0 0', color: '#555' }}>{userEmail}</p>
+          </div>
         </div>
 
-        <Card>
-          <CardHeader>
-            <CardTitle>Personal Information</CardTitle>
-          </CardHeader>
-          <CardContent>
-            <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
-              {/* Avatar Section */}
-              <div className="flex items-center space-x-4">
-                <Avatar className="h-20 w-20">
-                  <AvatarImage src={profile?.avatar_url} />
-                  <AvatarFallback className="text-lg bg-primary text-primary-foreground">
-                    {profile?.full_name ? getInitials(profile.full_name) : 'U'}
-                  </AvatarFallback>
-                </Avatar>
-                <div>
-                  <h3 className="font-semibold">{profile?.full_name || 'Add your name'}</h3>
-                  <p className="text-sm text-muted-foreground">{user?.email}</p>
-                </div>
+        <div style={{ display: 'grid', gridTemplateColumns: '2fr 1fr', gap: '30px' }}>
+          <div>
+            <div className="feature-card">
+              <h3>Privacy Settings</h3>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                <label>Show my profile to others</label>
+                <input type="checkbox" defaultChecked style={{ transform: 'scale(1.5)' }} />
               </div>
+            </div>
+            <div className="feature-card" style={{ marginTop: '30px', textAlign: 'center' }}>
+              <h3 style={{ color: '#004d40' }}>Quote of the Day</h3>
+              <p style={{ fontStyle: 'italic', fontSize: '1.1rem', color: '#00796b' }}>"The journey of a thousand miles begins with a single step."</p>
+            </div>
+          </div>
 
-              {/* Full Name */}
-              <div>
-                <Label htmlFor="fullName">Full Name</Label>
-                <Input
-                  id="fullName"
-                  {...register('fullName', { required: 'Full name is required' })}
-                  placeholder="Enter your full name"
-                />
-                {errors.fullName && (
-                  <p className="text-sm text-destructive mt-1">{errors.fullName.message}</p>
-                )}
+          <div className="feature-card">
+            <h3>Connect with Friends</h3>
+            {friends.map(friend => (
+              <div key={friend.name} style={{ display: 'flex', alignItems: 'center', marginBottom: '15px' }}>
+                <img src={friend.avatar} alt={friend.name} style={{ width: '40px', height: '40px', borderRadius: '50%', marginRight: '15px' }} />
+                <span>{friend.name}</span>
               </div>
-
-              {/* Academic Year */}
-              <div>
-                <Label htmlFor="academicYear">Academic Year</Label>
-                <Select onValueChange={(value) => setValue('academicYear', value)}>
-                  <SelectTrigger>
-                    <SelectValue placeholder="Select your academic year" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="freshman">Freshman (1st Year)</SelectItem>
-                    <SelectItem value="sophomore">Sophomore (2nd Year)</SelectItem>
-                    <SelectItem value="junior">Junior (3rd Year)</SelectItem>
-                    <SelectItem value="senior">Senior (4th Year)</SelectItem>
-                    <SelectItem value="graduate">Graduate Student</SelectItem>
-                    <SelectItem value="other">Other</SelectItem>
-                  </SelectContent>
-                </Select>
-              </div>
-
-              {/* Notification Preferences */}
-              <Card className="bg-muted/50">
-                <CardContent className="p-4">
-                  <div className="flex items-center justify-between">
-                    <div className="space-y-1">
-                      <Label htmlFor="notifications" className="text-base font-medium">
-                        Daily Motivation Notifications
-                      </Label>
-                      <p className="text-sm text-muted-foreground">
-                        Receive daily inspirational quotes and mental health tips
-                      </p>
-                    </div>
-                    <Switch
-                      id="notifications"
-                      checked={dailyNotifications}
-                      onCheckedChange={(checked) => setValue('dailyNotifications', checked)}
-                    />
-                  </div>
-                </CardContent>
-              </Card>
-
-              {/* Account Information */}
-              <Card className="bg-blue-50 border-blue-200">
-                <CardContent className="p-4">
-                  <h4 className="font-semibold mb-2 text-blue-800">Account Information</h4>
-                  <div className="space-y-2 text-sm">
-                    <div className="flex justify-between">
-                      <span className="text-blue-700">Email:</span>
-                      <span className="text-blue-900">{user?.email}</span>
-                    </div>
-                    <div className="flex justify-between">
-                      <span className="text-blue-700">Member since:</span>
-                      <span className="text-blue-900">
-                        {user?.created_at ? new Date(user.created_at).toLocaleDateString() : 'Recently'}
-                      </span>
-                    </div>
-                  </div>
-                </CardContent>
-              </Card>
-
-              <Button type="submit" className="w-full" disabled={loading}>
-                {loading ? 'Saving...' : 'Save Profile'}
-              </Button>
-            </form>
-          </CardContent>
-        </Card>
-
-        {/* Support Information */}
-        <Card className="mt-6">
-          <CardContent className="p-6 text-center">
-            <h3 className="font-semibold mb-2">Need Help?</h3>
-            <p className="text-sm text-muted-foreground mb-4">
-              If you have questions about your account or need technical support, we're here to help.
-            </p>
-            <Button variant="outline" onClick={() => window.open('mailto:support@soulsync.edu', '_blank')}>
-              Contact Support
-            </Button>
-          </CardContent>
-        </Card>
+            ))}
+          </div>
+        </div>
+        <div style={{ textAlign: 'center', marginTop: '30px' }}>
+          <Link to="/" className="interactive-button-secondary">Back to Home</Link>
+        </div>
       </div>
     </div>
   );
-};
-
-export default Profile;
+}
