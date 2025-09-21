@@ -14,7 +14,120 @@ export type Database = {
   }
   public: {
     Tables: {
-      [_ in never]: never
+      bookings: {
+        Row: {
+          created_at: string
+          id: string
+          notes: string | null
+          session_date: string
+          session_time: string
+          status: string | null
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          notes?: string | null
+          session_date: string
+          session_time: string
+          status?: string | null
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          notes?: string | null
+          session_date?: string
+          session_time?: string
+          status?: string | null
+          user_id?: string
+        }
+        Relationships: []
+      }
+      motivational_quotes: {
+        Row: {
+          author: string | null
+          created_at: string
+          id: string
+          quote: string
+        }
+        Insert: {
+          author?: string | null
+          created_at?: string
+          id?: string
+          quote: string
+        }
+        Update: {
+          author?: string | null
+          created_at?: string
+          id?: string
+          quote?: string
+        }
+        Relationships: []
+      }
+      profiles: {
+        Row: {
+          academic_year: string | null
+          avatar_url: string | null
+          created_at: string
+          daily_notifications: boolean | null
+          full_name: string | null
+          id: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          academic_year?: string | null
+          avatar_url?: string | null
+          created_at?: string
+          daily_notifications?: boolean | null
+          full_name?: string | null
+          id?: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          academic_year?: string | null
+          avatar_url?: string | null
+          created_at?: string
+          daily_notifications?: boolean | null
+          full_name?: string | null
+          id?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      screenings: {
+        Row: {
+          created_at: string
+          gad7_score: number | null
+          gad7_severity: string | null
+          id: string
+          phq9_score: number | null
+          phq9_severity: string | null
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          gad7_score?: number | null
+          gad7_severity?: string | null
+          id?: string
+          phq9_score?: number | null
+          phq9_severity?: string | null
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          gad7_score?: number | null
+          gad7_severity?: string | null
+          id?: string
+          phq9_score?: number | null
+          phq9_severity?: string | null
+          user_id?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
