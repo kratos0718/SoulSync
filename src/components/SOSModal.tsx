@@ -8,9 +8,6 @@ interface SOSModalProps {
 
 const SOSModal: React.FC<SOSModalProps> = ({ onClose }) => {
   const suicidePreventionHelpline = 'tel:9152987821';
-  // --- This line has been updated ---
-  const counselorPhone = 'tel:+919121611029';
-  const counselorEmail = 'mailto:abhinaaavvv07187@gmail.com';
 
   // Define the style objects with specific CSS properties
   const modalOverlayStyle: React.CSSProperties = {
@@ -56,12 +53,6 @@ const SOSModal: React.FC<SOSModalProps> = ({ onClose }) => {
 
         <a href={suicidePreventionHelpline} style={{ ...buttonStyle, backgroundColor: '#c62828' }}>
           📞 Call Suicide Prevention Helpline
-        </a>
-        <a href={counselorPhone} style={{ ...buttonStyle, backgroundColor: '#00796b' }}>
-          📱 Call Your Counselor
-        </a>
-        <a href={counselorEmail} style={{ ...buttonStyle, backgroundColor: '#00796b' }}>
-          ✉️ Email Your Counselor
         </a>
 
         <button onClick={onClose} style={{ ...buttonStyle, backgroundColor: 'transparent', color: '#004d40', marginTop: '40px', boxShadow: 'none' }}>
