@@ -7,6 +7,7 @@ interface SOSModalProps {
 }
 
 const SOSModal: React.FC<SOSModalProps> = ({ onClose }) => {
+  const teleManas = 'tel:14416'; // Government of India, free, 24x7
   const suicidePreventionHelpline = 'tel:9152987821';
 
   // Define the style objects with specific CSS properties
@@ -51,6 +52,9 @@ const SOSModal: React.FC<SOSModalProps> = ({ onClose }) => {
         <h1 style={{ fontSize: '2.5rem' }}>It's Okay to Ask for Help</h1>
         <p style={{ fontSize: '1.2rem', marginBottom: '40px' }}>Help is available. Please reach out to someone who can support you.</p>
 
+        <a href={teleManas} style={{ ...buttonStyle, backgroundColor: '#c62828' }}>
+          📞 Call Tele MANAS 14416 (free, 24 hours)
+        </a>
         <a href={suicidePreventionHelpline} style={{ ...buttonStyle, backgroundColor: '#c62828' }}>
           📞 Call Suicide Prevention Helpline
         </a>
